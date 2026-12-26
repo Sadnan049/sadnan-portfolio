@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sadnan-A-Jaman | Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<button id="mode" type="button"><i></i><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="4" fill="#fff"/><path d="M13 4v3M13 19v3M4 13h3M19 13h3M6.6 6.6l2 2M17.4 17.4l2 2M6.6 19.4l2-2M17.4 8.6l2-2"/></svg></button>
+<header class="hero">
+ <div class="wrap">
+  <div class="frame"><h1><span><i>Sadnan</i></span><span><i>A Jaman</i></span></h1><b></b><b></b><b></b><b></b></div>
+  <p>Designer, video editor and 2D/3D animator. I also model and shoot. Scroll to see each kind of work.</p>
+  <a class="btn" href="#video">See my work</a><a class="btn" href="#contact">Contact me</a>
+ </div>
+</header>
+<nav aria-label="Work categories"><div id="menu"></div><span id="bar"></span></nav>
+<section id="about"><div class="wrap">
+ <div class="book" tabindex="0" aria-label="About me book. Use arrow keys to turn pages.">
+  <article><h2>About me</h2><p>Hi, I’m Sadnan A Jaman, a multimedia creator. I believe I have a good amount of patience.</p></article>
+  <article><h2>Education</h2><p>I study Multimedia and Creative Technology (MCT) at Daffodil International University.</p></article>
+  <article><h2>Role</h2><p>I work as a graphic designer in the DIU eSports Community.</p></article>
+  <article><h2>Skills</h2><p>Graphic design, video editing, motion graphics, 3D modeling, 3D animation and 2D animation.</p></article>
+  <article><h2>Now learning</h2><p>Photography, videography and game development.</p></article>
+  <article><h2>Say hello</h2><p>Have something to make? Email sadnanajaman86444@gmail.com.</p></article>
+ </div>
+ <div class="turn"><button class="btn" id="prev" type="button">Previous page</button><span id="num" aria-live="polite"></span><button class="btn" id="next" type="button">Next page</button></div>
+</div></section>
+<main id="work"></main>
+<footer id="contact"><div class="wrap">
+ <h2>Let’s work together</h2>
+ <p>Email: <a href="mailto:sadnanajaman86444@gmail.com">sadnanajaman86444@gmail.com</a><br>
+ Phone: <a href="tel:01404227921">01404227921</a><br>
+ <a href="https://www.facebook.com/ajsadnan.sadnan/" target="_blank" rel="noopener">Facebook profile</a></p>
+</div></footer>
+<dialog id="box" aria-label="Enlarged design"><img id="big" alt=""><video id="bigv" controls loop playsinline></video><button class="btn" data-go="-1">Previous</button><button class="btn" data-go="0">Close</button><button class="btn" data-go="1">Next</button></dialog>
+<script src="js/about.js"></script>
+<script src="js/works.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

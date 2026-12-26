@@ -1,0 +1,10 @@
+# Exclude duplicate raw backup folder from GitHub
+portfollio work/
+
+# OS / editor clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+*.web.mp4
+*.web2.mp4
+*.log
