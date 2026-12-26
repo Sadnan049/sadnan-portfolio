@@ -123,7 +123,10 @@ if(typeof ABOUT_PAGES!=='undefined'&&ABOUT_PAGES.length){
   bk.append(a);
  });
 }
-let bookSoundOn=true,audioCtx=null;
+let bookSoundOn=true;
+const pageFlipAudio=new Audio('audio/page-flip.mp3');
+pageFlipAudio.preload='auto';
+pageFlipAudio.volume=0.85;
 const bookSndBtn=$('#bookSnd');
 const syncBookSnd=()=>{
  if(!bookSndBtn)return;
@@ -136,68 +139,8 @@ if(bookSndBtn)bookSndBtn.onclick=()=>{bookSoundOn=!bookSoundOn;syncBookSnd()};
 function playPageFlip(){
  if(!bookSoundOn)return;
  try{
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC)return;
-  if(!audioCtx)audioCtx=new AC();
-  if(audioCtx.state==='suspended')audioCtx.resume();
-  const now=audioCtx.currentTime,sr=audioCtx.sampleRate;
-
-  // Create a subtle textured noise buffer (soft paper fibers, not harsh static)
-  const makeNoise=(dur,smooth=0.72)=>{
-   const len=Math.floor(sr*dur),buf=audioCtx.createBuffer(1,len,sr),d=buf.getChannelData(0);
-   let b0=0,b1=0,b2=0;
-   for(let i=0;i<len;i++){
-    const w=Math.random()*2-1;
-    // Soft pink-ish filter for warm dry paper character
-    b0=0.997*b0+w*0.029;
-    b1=0.985*b1+w*0.032;
-    b2=0.950*b2+w*0.048;
-    const pink=(b0+b1+b2+w*0.18)*0.65;
-    d[i]=pink*smooth+w*(1-smooth)*0.22;
-   }
-   return buf;
-  };
-
-  // 1) Crisp gentle finger-lift on notebook corner (0.00 - 0.11s)
-  const lift=audioCtx.createBufferSource();
-  lift.buffer=makeNoise(0.11,0.55);
-  const liftHp=audioCtx.createBiquadFilter();liftHp.type='highpass';liftHp.frequency.value=1600;
-  const liftBp=audioCtx.createBiquadFilter();liftBp.type='bandpass';liftBp.Q.value=0.9;
-  liftBp.frequency.setValueAtTime(2400,now);
-  liftBp.frequency.linearRampToValueAtTime(3200,now+0.09);
-  const liftG=audioCtx.createGain();
-  liftG.gain.setValueAtTime(0.0001,now);
-  liftG.gain.linearRampToValueAtTime(0.08,now+0.025);
-  liftG.gain.exponentialRampToValueAtTime(0.0001,now+0.11);
-  lift.connect(liftHp);liftHp.connect(liftBp);liftBp.connect(liftG);liftG.connect(audioCtx.destination);
-  lift.start(now);lift.stop(now+0.11);
-
-  // 2) Airy paper rustle as the page arcs across (0.05 - 0.42s)
-  const arc=audioCtx.createBufferSource();
-  arc.buffer=makeNoise(0.38,0.8);
-  const arcBp=audioCtx.createBiquadFilter();arcBp.type='bandpass';arcBp.Q.value=0.7;
-  arcBp.frequency.setValueAtTime(1400,now+0.05);
-  arcBp.frequency.linearRampToValueAtTime(2100,now+0.19);
-  arcBp.frequency.linearRampToValueAtTime(980,now+0.42);
-  const arcG=audioCtx.createGain();
-  arcG.gain.setValueAtTime(0.0001,now+0.05);
-  arcG.gain.linearRampToValueAtTime(0.11,now+0.13);
-  arcG.gain.linearRampToValueAtTime(0.065,now+0.25);
-  arcG.gain.linearRampToValueAtTime(0.09,now+0.31);
-  arcG.gain.exponentialRampToValueAtTime(0.0001,now+0.43);
-  arc.connect(arcBp);arcBp.connect(arcG);arcG.connect(audioCtx.destination);
-  arc.start(now+0.05);arc.stop(now+0.43);
-
-  // 3) Soft warm settle as the sheet lands on the opposite page (0.36 - 0.50s)
-  const tap=audioCtx.createBufferSource();
-  tap.buffer=makeNoise(0.14,0.92);
-  const tapLp=audioCtx.createBiquadFilter();tapLp.type='lowpass';tapLp.frequency.setValueAtTime(620,now+0.36);
-  const tapG=audioCtx.createGain();
-  tapG.gain.setValueAtTime(0.0001,now+0.36);
-  tapG.gain.linearRampToValueAtTime(0.075,now+0.39);
-  tapG.gain.exponentialRampToValueAtTime(0.0001,now+0.50);
-  tap.connect(tapLp);tapLp.connect(tapG);tapG.connect(audioCtx.destination);
-  tap.start(now+0.36);tap.stop(now+0.50);
+  pageFlipAudio.currentTime=0;
+  pageFlipAudio.play().catch(()=>{});
  }catch(e){}
 }
 const leaves=[...document.querySelectorAll('.book article')],wide=matchMedia('(min-width:800px)');
