@@ -160,13 +160,16 @@ function turn(dir){
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){page=to;return sync()}
  busy=true;
  const leaf=el('div',{className:'leaf',inert:true}),f=dir>0;
+ bk.classList.remove('turn-fwd','turn-back');
+ void bk.offsetWidth;
+ bk.classList.add(f?'turn-fwd':'turn-back');
  if(two){
   leaf.append(copy(f?page+1:to+1,''),copy(f?to:page,'lf'));
   put(f?page:to,f?to+1:page+1);
  }else{leaf.append(copy(f?page:to,''));put(f?to:page,-1)}
  bk.append(leaf);
  const keys=two?[{transform:'rotateY(0deg) translateZ(2px)'},{transform:'rotateY(-180deg) translateZ(2px)'}]:[{transform:'rotateY(0deg)',opacity:1},{transform:'rotateY(-65deg)',opacity:1,offset:.7},{transform:'rotateY(-90deg)',opacity:0}];
- leaf.animate(f?keys:keys.reverse(),{duration:950,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'}).onfinish=()=>{page=to;sync();leaf.remove();busy=false};
+ leaf.animate(f?keys:keys.reverse(),{duration:950,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'}).onfinish=()=>{page=to;sync();leaf.remove();bk.classList.remove('turn-fwd','turn-back');busy=false};
 }
 $('#prev').onclick=()=>turn(-1);$('#next').onclick=()=>turn(1);
 let from=0;

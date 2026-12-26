@@ -90,7 +90,11 @@ footer{padding:72px 0}
 .book-stage{padding:12px 10px 6px}
 .book{display:grid;grid-template-columns:1fr;max-width:440px;margin:14px auto 0;position:relative;perspective:2400px;cursor:pointer;touch-action:pan-y;border-radius:10px}
 .book::before{content:"";position:absolute;inset:-10px -12px -12px -12px;background:var(--cover);border-radius:12px 16px 16px 12px;box-shadow:0 26px 46px -14px #0006,0 6px 14px #0003,inset 0 1px 0 #ffffff1a;z-index:0;pointer-events:none}
-.book::after{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:14px;height:36px;background:linear-gradient(180deg,color-mix(in srgb,var(--red) 85%,#000) 0%,var(--red) 100%);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);box-shadow:0 3px 6px #0004;z-index:6;pointer-events:none}
+.book::after{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(0deg);transform-origin:top center;width:14px;height:36px;background:linear-gradient(180deg,color-mix(in srgb,var(--red) 85%,#000) 0%,var(--red) 100%);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);box-shadow:0 3px 6px #0004;z-index:6;pointer-events:none}
+.book.turn-fwd::after{animation:ribbon-fwd .95s cubic-bezier(.45,.05,.25,1)}
+.book.turn-back::after{animation:ribbon-back .95s cubic-bezier(.45,.05,.25,1)}
+@keyframes ribbon-fwd{0%{transform:translateX(-50%) rotate(0deg) scaleY(1)}28%{transform:translateX(-50%) rotate(-18deg) scaleY(1.06)}58%{transform:translateX(-50%) rotate(8deg) scaleY(.98)}80%{transform:translateX(-50%) rotate(-3deg) scaleY(1.01)}100%{transform:translateX(-50%) rotate(0deg) scaleY(1)}}
+@keyframes ribbon-back{0%{transform:translateX(-50%) rotate(0deg) scaleY(1)}28%{transform:translateX(-50%) rotate(18deg) scaleY(1.06)}58%{transform:translateX(-50%) rotate(-8deg) scaleY(.98)}80%{transform:translateX(-50%) rotate(3deg) scaleY(1.01)}100%{transform:translateX(-50%) rotate(0deg) scaleY(1)}}
 .book article,.leaf>*{height:430px;overflow:auto;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;padding:34px 36px 24px;color:var(--book-ink);font-family:Lora,Georgia,serif;background:
   radial-gradient(circle at 0% 0%,transparent 76px,color-mix(in srgb,var(--red) 9%,transparent) 77px 78px,transparent 79px),
   radial-gradient(circle at 0% 0%,transparent 114px,color-mix(in srgb,var(--red) 5.5%,transparent) 115px 116px,transparent 117px),
