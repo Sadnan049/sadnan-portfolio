@@ -72,11 +72,11 @@ addEventListener('scroll',()=>{
  let cur='';document.querySelectorAll('section').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight/3)cur=s.id});
  document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+cur;if(on&&!a.classList.contains('on'))$('#menu').scrollTo({left:a.offsetLeft-80,behavior:'smooth'});a.classList.toggle('on',on)});
 },{passive:true});
-const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
-const dark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const root=document.documentElement;
+const dark=()=>root.dataset.theme==='dark';
 const label=()=>{$('#mode').classList.toggle('dark',dark());$('#mode').setAttribute('aria-label',dark()?'Switch to light mode':'Switch to dark mode')};
-try{const t=localStorage.getItem('theme');if(t)root.dataset.theme=t}catch(e){}
-label();mq.addEventListener('change',label);
+try{const t=localStorage.getItem('theme');root.dataset.theme=t==='dark'?'dark':'light'}catch(e){root.dataset.theme='light'}
+label();
 $('#mode').onclick=()=>{const t=dark()?'light':'dark';const go=()=>{root.dataset.theme=t;label()};
  document.startViewTransition?document.startViewTransition(go):go();
  try{localStorage.setItem('theme',t)}catch(e){}};
@@ -160,16 +160,13 @@ function turn(dir){
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){page=to;return sync()}
  busy=true;
  const leaf=el('div',{className:'leaf',inert:true}),f=dir>0;
- bk.classList.remove('turn-fwd','turn-back');
- void bk.offsetWidth;
- bk.classList.add(f?'turn-fwd':'turn-back');
  if(two){
   leaf.append(copy(f?page+1:to+1,''),copy(f?to:page,'lf'));
   put(f?page:to,f?to+1:page+1);
  }else{leaf.append(copy(f?page:to,''));put(f?to:page,-1)}
  bk.append(leaf);
  const keys=two?[{transform:'rotateY(0deg) translateZ(2px)'},{transform:'rotateY(-180deg) translateZ(2px)'}]:[{transform:'rotateY(0deg)',opacity:1},{transform:'rotateY(-65deg)',opacity:1,offset:.7},{transform:'rotateY(-90deg)',opacity:0}];
- leaf.animate(f?keys:keys.reverse(),{duration:950,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'}).onfinish=()=>{page=to;sync();leaf.remove();bk.classList.remove('turn-fwd','turn-back');busy=false};
+ leaf.animate(f?keys:keys.reverse(),{duration:950,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'}).onfinish=()=>{page=to;sync();leaf.remove();busy=false};
 }
 $('#prev').onclick=()=>turn(-1);$('#next').onclick=()=>turn(1);
 let from=0;
