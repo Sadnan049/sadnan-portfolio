@@ -109,7 +109,7 @@ addEventListener('resize',size);size();if(!still)requestAnimationFrame(draw);
 const bk=$('.book');
 if(typeof ABOUT_PAGES!=='undefined'&&ABOUT_PAGES.length){
  bk.innerHTML='';
- ABOUT_PAGES.forEach(pg=>{
+ ABOUT_PAGES.forEach((pg,idx)=>{
   const a=el('article',{});
   if(pg.title)a.append(el('h2',{textContent:pg.title}));
   (pg.text||[]).forEach(t=>a.append(el('p',{textContent:t})));
@@ -119,8 +119,49 @@ if(typeof ABOUT_PAGES!=='undefined'&&ABOUT_PAGES.length){
    pg.images.forEach(src=>box.append(el('img',{src,alt:pg.title||'',loading:'lazy'})));
    a.append(box);
   }
+  a.append(el('span',{className:'pg-num',textContent:String(idx+1).padStart(2,'0')}));
   bk.append(a);
  });
+}
+let bookSoundOn=true,audioCtx=null;
+const bookSndBtn=$('#bookSnd');
+const syncBookSnd=()=>{
+ if(!bookSndBtn)return;
+ bookSndBtn.innerHTML=bookSoundOn?iconSound:iconMuted;
+ bookSndBtn.setAttribute('aria-label',bookSoundOn?'Mute page turn sound':'Unmute page turn sound');
+ bookSndBtn.title=bookSoundOn?'Page turn sound on':'Page turn sound off';
+};
+syncBookSnd();
+if(bookSndBtn)bookSndBtn.onclick=()=>{bookSoundOn=!bookSoundOn;syncBookSnd()};
+function playPageFlip(){
+ if(!bookSoundOn)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!audioCtx)audioCtx=new AC();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const dur=0.42,sr=audioCtx.sampleRate,len=Math.floor(sr*dur);
+  const buf=audioCtx.createBuffer(1,len,sr),data=buf.getChannelData(0);
+  let last=0;
+  for(let i=0;i<len;i++){
+   const white=Math.random()*2-1;
+   last=(last+0.08*white)/1.08;
+   data[i]=white*0.55+last*0.9;
+  }
+  const src=audioCtx.createBufferSource();src.buffer=buf;
+  const filter=audioCtx.createBiquadFilter();filter.type='bandpass';filter.Q.value=1.1;
+  const now=audioCtx.currentTime;
+  filter.frequency.setValueAtTime(1100,now);
+  filter.frequency.exponentialRampToValueAtTime(2800,now+0.16);
+  filter.frequency.exponentialRampToValueAtTime(900,now+dur);
+  const gain=audioCtx.createGain();
+  gain.gain.setValueAtTime(0.0001,now);
+  gain.gain.linearRampToValueAtTime(0.14,now+0.06);
+  gain.gain.exponentialRampToValueAtTime(0.07,now+0.22);
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+dur);
+  src.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);
+  src.start(now);src.stop(now+dur);
+ }catch(e){}
 }
 const leaves=[...document.querySelectorAll('.book article')],wide=matchMedia('(min-width:800px)');
 let page=0,busy=false;
@@ -135,6 +176,7 @@ function sync(){
 function turn(dir){
  const two=wide.matches,n=two?2:1,to=page+dir*n;
  if(busy||to<0||to>=leaves.length)return;
+ playPageFlip();
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){page=to;return sync()}
  busy=true;
  const leaf=el('div',{className:'leaf',inert:true}),f=dir>0;
@@ -143,9 +185,8 @@ function turn(dir){
   put(f?page:to,f?to+1:page+1);
  }else{leaf.append(copy(f?page:to,''));put(f?to:page,-1)}
  bk.append(leaf);
- // opacity would flatten the 3D page, so only the single phone page fades
- const keys=two?[{transform:'rotateY(0deg)'},{transform:'rotateY(-180deg)'}]:[{transform:'rotateY(0deg)',opacity:1},{transform:'rotateY(-65deg)',opacity:1,offset:.7},{transform:'rotateY(-90deg)',opacity:0}];
- leaf.animate(f?keys:keys.reverse(),{duration:1100,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'}).onfinish=()=>{page=to;sync();leaf.remove();busy=false};
+ const keys=two?[{transform:'rotateY(0deg) translateZ(2px)'},{transform:'rotateY(-180deg) translateZ(2px)'}]:[{transform:'rotateY(0deg)',opacity:1},{transform:'rotateY(-65deg)',opacity:1,offset:.7},{transform:'rotateY(-90deg)',opacity:0}];
+ leaf.animate(f?keys:keys.reverse(),{duration:950,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'}).onfinish=()=>{page=to;sync();leaf.remove();busy=false};
 }
 $('#prev').onclick=()=>turn(-1);$('#next').onclick=()=>turn(1);
 let from=0;
