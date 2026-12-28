@@ -1,5 +1,6 @@
-# Exclude duplicate raw backup folder from GitHub
+# Exclude duplicate raw backup folder & stray local folders from GitHub
 portfollio work/
+antygravity/
 
 # OS / editor clutter
 Thumbs.db
